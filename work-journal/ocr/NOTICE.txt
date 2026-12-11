@@ -1,0 +1,10 @@
+Tesseract.js 5.1.1 and Tesseract.js-core 5.1.1, Apache License 2.0.
+Simplified Chinese and English models: @tesseract.js-data/chi_sim and
+@tesseract.js-data/eng 1.0.0, 4.0.0_best_int, Apache License 2.0.
+
+offline-data.js packages the worker, embedded LSTM WASM core and compressed
+language data for use from a local HTML file. Local modification to the worker:
+initialize the OCR API with each supplied language object's code (chi_sim or
+eng), rather than passing its binary training data as the language name.
+
+See LICENSE.txt and the accompanying third-party license notices.

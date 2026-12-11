@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>个人工作手记</title><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="wrap brand"><span class="seal" aria-hidden="true">记</span>个人工作手记</div></header>
+<main class="wrap"><nav aria-label="工作区"><button data-tab="write" aria-pressed="true">记下今天</button><button data-tab="find" aria-pressed="false">查找记录</button><button data-tab="reports" aria-pressed="false">周报与月报</button></nav>
+<div id="write"><h1>记下今天</h1><p>写一句工作进展，按需附上文件或截图。整理并保存后，可以按日期或关键词找回记录，也可以生成周报和月报。</p><div class="grid"><section><div class="row"><h2>工作记录</h2><label>记录日期 <input id="date" type="date" required></label></div>
+<label for="note">今天做了什么？</label><textarea id="note" placeholder="例如：今天完成了 AI PPT 笔记的分组统计，明天用 SQL 核对结果。"></textarea>
+<small>可以直接写，也可以在输入框内按 Win + H 使用系统听写。</small>
+<label for="files">相关附件</label><div class="drop" id="drop"><input id="files" type="file" multiple><small>可拖入多个文件。本机识别图片中的中英文，并读取 Excel、CSV、SQL 和文本节选。其他文件可随手记归档。</small></div>
+<div id="attachments"></div><button id="generate" class="primary">整理日报与待办</button></section>
+<section class="sheet"><h2>日报草稿</h2><p id="placeholder">写下实际完成的工作和已有的明日安排，再生成可编辑草稿。相关附件可补充细节。</p>
+<div id="preview" hidden><label for="done">今日工作</label><textarea id="done"></textarea><label for="todo">明日待办</label><textarea id="todo" placeholder="可补充明天的安排，每行一项"></textarea><button class="primary" id="save">确认保存</button></div></section></div></div>
+<div id="find" hidden><h1>查找记录</h1><section><form id="searchform"><label for="query">想找哪件事？</label><div class="row"><input id="query" type="search" placeholder="例如：上次 AI PPT 项目做到哪一步了？"><button class="primary">查找</button></div></form><div id="hits"></div></section></div>
+<div id="reports" hidden><h1>周报与月报</h1><section><div class="row controls"><label>报告类型 <select id="period"><option value="week">周报</option><option value="month">月报</option></select></label><label>选择周期内的一天 <input type="date" id="anchor"></label><button id="summarize" class="primary">生成报告</button></div><p id="range"></p><div id="reportOutput" hidden><label for="report">报告草稿</label><textarea id="report" rows="10"></textarea><button id="copy">复制报告</button><h3>来源记录</h3><div id="sources"></div></div></section></div>
+<p id="status" role="status"></p><footer>记录和附件保存在当前浏览器的本机存储中。清除站点数据会一并移除。</footer>
+</main><script src="image-text.js"></script><script src="extract.js"></script><script src="app.js"></script></body></html>
