@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>保温杯工厂 · 外贸询盘助手</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f2ec;color:#223637;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}header{background:#193c40;color:white;padding:14px 5%;font-weight:bold}main{max-width:1140px;margin:32px auto;padding:0 4%}h1{font-size:clamp(32px,5vw,52px);margin:0}h2{font-size:20px;margin:0 0 12px}p{margin:6px 0 16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}section,details{background:#fffef9;border:1px solid #d4d7cc;border-radius:12px;padding:22px;margin-bottom:16px}summary{cursor:pointer;font-weight:bold}textarea,select,input,button{font:inherit;border:1px solid #aab8af;border-radius:6px;padding:7px;color:inherit}textarea{width:100%;resize:vertical}label{display:block;font-size:14px;margin:10px 0}button{cursor:pointer;background:#18534e;color:white;padding:8px 15px}button.alt{background:#eff3ec;color:#234542}pre{white-space:pre-wrap;font:inherit}article{border-top:1px solid #ddd;padding:10px 0}small{color:#56695d}#result{border-top:4px solid #729886}a{color:#18534e}@media(max-width:760px){.grid{display:block}}
+</style><header>工厂知识库 · 外贸工作台</header><main><h1>保温杯询盘助手</h1><p>销售核对订单条件，生成英文回信、资料依据和内部待办。所有资料均为模拟。</p>
+<div class="grid"><section><h2>客户询盘</h2><label>试用场景 <select id="scenario"><option>报告待核对</option><option>资料齐全</option><option>数量低于起订量</option></select></label><textarea id="mail" rows="5" aria-label="询盘原文"></textarea><button class="alt" id="parse">提取订单条件</button>
+<h2 style="margin-top:22px">核对订单条件</h2><label>型号 <select id="model"><option value="">待确认</option><option>T500</option><option>T750</option></select></label>
+<label>数量（件） <input id="qty" type="number" min="1" step="1"></label><label>丝印 Logo <select id="logo"><option value="">规格待确认</option><option value="1">单色</option><option value="2">双色</option></select></label>
+<label><input id="report" type="checkbox"> 客户索要检测报告</label><label><input id="delivery" type="checkbox"> 客户有交期要求</label><button id="run">生成处理建议</button></section>
+<section id="result" aria-live="polite"><h2>处理建议</h2><p id="hint">核对左侧条件后，查看可对客回复的内容和内部待办。</p><div id="output" hidden><h2>英文回信草稿</h2><pre id="reply" lang="en"></pre><h2>内部待办</h2><ul id="todos"></ul><h2>本次使用的资料</h2><div id="refs"></div></div></section></div>
+<details id="library"><summary>查看工厂知识库 · 5 份资料</summary><div id="docs"></div></details></main><script>
+const el=id=>document.getElementById(id);
+const products={T500:{ml:500,base:4},T750:{ml:750,base:5}};
+const reports={T750:'SIM-R750'};
+const minimum=500,discountAt=3000,discount=.4,printFee={'1':.2,'2':.4};
+const docs=[
+ ['产品目录','T500 · 500ml；T750 · 750ml。两款均为不锈钢保温杯。'],
+ ['定制报价','丝印起订 500 件。T500 / T750 基础单价分别为 USD 4 / 5。满 3,000 件每件优惠 USD 0.40。单色 / 双色丝印每件另加 USD 0.20 / 0.40。可对客引用，EXW，未含运费。'],
+ ['报告索引','模拟报告 SIM-R750 仅覆盖 T750 的食品接触材料检测。编号和覆盖范围可对客说明，报告原件须经品质确认后提供。'],
+ ['排产规则','本库没有实时产能与运输时效。客户有交期要求时，生产须核实排期，销售须区分出厂日与到货日。'],
+ ['销售处理规则','销售补齐报价条件；品质核对报告覆盖范围和可分享文件；生产确认排期。英文回复由销售复核后发送。']
+];
+const samples=[
+ '我们想订 3,000 个 500ml 保温杯，加印 Logo，30 天内交货。请报价并提供食品接触材料检测报告。',
+ 'Please quote 3,000 units of T750 with a one-color logo. Please provide the food contact test report.',
+ '请报 200 个 T500 的价格，印双色 Logo。'
+];
+function assess(model,qty,logo,report,delivery){
+ const lines=[],tasks=[],refs=new Set([0,4]);
+ if(!products[model]){lines.push('Could you confirm the model or capacity?');tasks.push('销售：确认客户所需型号。');}
+ else lines.push('The requested '+model+' is our '+products[model].ml+' ml stainless steel flask.');
+ refs.add(1);
+ if(qty && qty<minimum){lines.push('Our minimum order for screen printing is 500 units. Would this quantity work for you?');tasks.push('销售：确认客户是否接受起订量。');}
+ else {
+   if(!qty){lines.push('How many units would you like to order?');tasks.push('销售：补齐订购数量。');}
+   if(!logo){lines.push('How many colors should we include in the screen-printed logo?');tasks.push('销售：确认丝印颜色数。');}
+   if(products[model] && qty && logo){const price=products[model].base-(qty>=discountAt?discount:0)+printFee[logo];lines.push('For '+qty.toLocaleString('en-US')+' units with a '+logo+'-color print, our EXW unit price is USD '+price.toFixed(2)+', excluding freight.');}
+ }
+ if(report){refs.add(2);if(reports[model]){lines.push('Our report index lists '+reports[model]+' for this model. We will confirm the shareable copy with our quality team.');tasks.push('品质：核准可对外提供的报告版本。');}else{lines.push('We will verify report coverage for your requested product before sharing a document.');tasks.push('品质：核实所需型号是否有适用报告，不能直接引用 T750 的报告。');}}
+ if(delivery){refs.add(3);lines.push('Does your requested deadline refer to dispatch or arrival? We will check the production schedule before confirming.');tasks.push('销售：确认期限指出厂还是到货；生产：结合询盘原文核实排期。');}
+ return {reply:'Dear Customer,\n\n'+lines.join('\n\n')+'\n\nBest regards,\nSales Team',tasks:tasks.length?tasks:['销售：复核报价后回复客户。'],refs:[...refs].sort()};
+}
+function invalidate(){el('output').hidden=true;el('hint').hidden=false;}
+function parse(){
+ const text=el('mail').value.toLowerCase().replace(/(?<=\d),(?=\d{3})/g,'');
+ const models=Object.keys(products).filter(m=>text.includes(m.toLowerCase())||new RegExp('\\b'+products[m].ml+'\\s*ml').test(text));
+ el('model').value=models.length===1?models[0]:'';
+ el('qty').value=text.match(/(\d+)\s*(?:个|件|只|units?|pcs|pieces)/)?.[1]||'';
+ el('logo').value=/双色|two[- ]colou?r|2[- ]colou?r/.test(text)?'2':/单色|one[- ]colou?r|1[- ]colou?r/.test(text)?'1':'';
+ el('report').checked=/报告|test report/.test(text);el('delivery').checked=/交期|交货|到货|出厂|deadline|deliver|days/.test(text);invalidate();el('run').disabled=false;
+}
+el('scenario').onchange=()=>{el('mail').value=samples[el('scenario').selectedIndex];parse();};
+el('mail').oninput=()=>{invalidate();el('run').disabled=true;el('hint').textContent='原文已修改，请重新提取并核对条件。';};
+el('parse').onclick=parse;
+for(const id of ['model','qty','logo','report','delivery'])el(id).oninput=invalidate;
+for(const [i,[name,body]] of docs.entries()){const a=document.createElement('article');a.id='doc'+i;const b=document.createElement('b');b.textContent=name;a.append(b,document.createElement('br'),body);el('docs').append(a);}
+el('run').onclick=()=>{
+ if(!el('qty').reportValidity())return;
+ const r=assess(el('model').value,Number(el('qty').value),el('logo').value,el('report').checked,el('delivery').checked);
+ el('reply').textContent=r.reply;el('todos').replaceChildren(...r.tasks.map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));
+ el('refs').replaceChildren(...r.refs.map(i=>{const a=document.createElement('a');a.href='#doc'+i;a.textContent=docs[i][0]+'　';a.onclick=()=>el('library').open=true;return a;}));
+ el('hint').hidden=true;el('output').hidden=false;
+};el('scenario').onchange();
+</script></html>
