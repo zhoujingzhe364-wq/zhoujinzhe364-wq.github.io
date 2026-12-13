@@ -15,10 +15,17 @@ label:has(input:checked),button.opt:hover{background:#eff5ff;border-color:#537ee
 input{accent-color:#2259db;margin-right:10px}.note{background:#f1f6ff;border-radius:12px;padding:16px;margin:16px 0}
 .ok{color:#08775b}.bad{color:#b14c18}.line{padding:13px 0;border-bottom:1px solid #e7edf5}progress{width:100%;accent-color:#2259db;height:9px;margin:16px 0}
 details{margin:14px 0}summary{cursor:pointer}footer{padding-top:0} @media(max-width:800px){main{grid-template-columns:1fr;padding:14px}section{padding:20px}}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav button{padding:7px 12px;color:#536580;background:transparent;font-size:14px}nav button.on{background:#e4ecff;color:#184ccb}header b{font-size:20px}header i{font-style:normal}main{padding-top:25px}
+h1{font-size:clamp(22px,2.4vw,29px)}.intro{background:linear-gradient(125deg,#e9f2ff,#f1f3ff);padding:22px;border-radius:14px;margin:-10px -10px 22px} .intro p{margin-bottom:0}
+button{margin:4px 6px 4px 0}button:disabled{cursor:default;opacity:.7}input[type=search]{font:inherit;min-width:0;width:100%;border-radius:10px;padding:10px;border:1px solid #c4d1e8}
+.meter{background:#edf1fa;border-radius:8px;height:6px;margin:8px 0}.meter span{display:block;background:#3268ed;border-radius:8px;height:100%}
+.pill{font-size:12px;padding:3px 8px;border-radius:6px;background:#e7f7f2;color:#13755e}.labels{display:flex;flex-wrap:wrap;gap:9px}
+[hidden]{display:none!important}section,aside{min-width:0}footer{border-top:1px solid #dde5f1;padding-top:15px}aside p{font-size:14px}a{color:#2657cc}
+@media(max-width:800px){header{padding:14px;gap:8px}nav{gap:0}nav button{margin:0;padding:7px 8px;font-size:13px}section,aside{padding:20px}.intro{margin:-4px -4px 12px;padding:15px}footer{font-size:12px}button{font-size:14px}}
 </style>
-<header><b><i>✓</i>学习手记</b><small>AI 产品经理 · 交互原型</small></header>
-<main><section id="stage" aria-live="polite"></section><aside id="panel"></aside></main>
-<footer>独立演示版 · 预设题库与规则评分 · 工厂资料为模拟数据 · 刷新重新开始，不写入个人错题本</footer>
+<header><b><i>✓</i>学习手记</b><nav><button class="on">今日练习</button><button>动态计划</button><button>知识库</button><button>学习报告</button><button>项目复盘</button></nav></header>
+<main><section id="stage" aria-live="polite"></section><section id="extra" hidden></section><aside id="panel"></aside></main>
+<footer>公开体验版 · 预设题库与规则评分，次日复测为模拟。记录仅在当前页面有效。<a href="https://github.com/zhoujingzhe364-wq/zhoujinzhe364-wq.github.io/blob/main/study-companion/README.md" target="_blank" rel="noopener">查看项目说明 ↗</a></footer>
 <script>
 const stage=document.querySelector('#stage'),panel=document.querySelector('#panel')
 const names=['型号匹配','版本有效性','证据边界']
@@ -51,15 +58,147 @@ const bank=[
 ]]
 let log=[],queue=[],quick=false,current,helped,started,weak=[],practiceDone=false
 const btn=(text,fn,cls='')=>{const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;stage.append(b);return b}
-function sidebar(){
- panel.innerHTML='<h2>知识点表现</h2>'+names.map((name,t)=>{
- const rows=log.filter(r=>r.t===t),last=rows.at(-1)
- return '<div class="line"><b>'+name+'</b><br><small>'+(!last?'待诊断':(last.ok?(last.helped?'提示后答对':last.review?'复测通过':'本题独立答对'):'需要强化')+' · '+rows.filter(r=>r.ok).length+'/'+rows.length+' 答对')+'</small></div>'
- }).join('')+'<p>本轮错题　'+log.filter(r=>!r.ok).length+'</p><small>每次作答即时反馈。用时仅供回顾，不影响评分。</small>'
+function trainingPlan(records,memory=[]){
+  const grouped=new Map();
+  for(const r of records){
+    const name=normalize(r.topic);
+    const old=memory.find(m=>normalize(m.topic)===name);
+    const item=grouped.get(name)||{topic:r.topic,weight:old?.wrong||old?.hints?1:0,assigned:0};
+    if(r.verdict==='wrong'){
+      item.weight+=4;
+      item.focus=r.cause||'回顾基础';
+    }else if(r.helped||r.verdict==='uncertain')item.weight+=2;
+    else if(item.weight<=1&&item.passed)item.weight=0;
+    if(independent(r))item.passed=true;
+    grouped.set(name,item);
+  }
+  const ranked=[...grouped.values()].sort((a,b)=>b.weight-a.weight);
+  const plan=[];
+  for(let i=0;i<5;i++){
+    const score=x=>(1+x.weight)/(1+x.assigned);
+    const target=ranked.reduce((a,b)=>score(b)>score(a)?b:a);
+    const levels=target.weight>=4?['基础理解','辨析','应用','分析','实践']:['应用','辨析','分析','实践','综合实践'];
+    plan.push({topic:target.topic,kind:target.weight?'薄弱强化':'进阶练习',level:levels[target.assigned++],focus:target.focus});
+  }
+  plan.push({topic:ranked.at(-1).topic,kind:'巩固练习',level:'理解'},
+    {topic:ranked[0].topic,kind:'实战任务',level:'独立应用',focus:ranked[0].focus});
+  return plan;
 }
+function evidence(rows){
+  const valid=rows.filter(r=>r.verdict!=='uncertain').slice(-10);
+  const applied=valid.filter(r=>r.applied);
+  const reviews=valid.filter(r=>r.review);
+  const wins=valid.filter(independent).length;
+  const recent=valid.slice(-3);
+  const risk=recent.reduce((n,r)=>n*.5+(r.verdict==='wrong'?4:r.helped?2:0),0);
+  const stable=applied.length&&independent(applied.at(-1))&&reviews.length>=2&&reviews.slice(-2).every(independent)&&recent.every(independent);
+  const label=!valid.length?'待验证':risk>=2?'优先强化':stable?'应用与复测通过':!applied.length?'待验证应用':!independent(applied.at(-1))?'应用待加强':'待巩固';
+  const ratio=rs=>rs.length?rs.filter(independent).length+'/'+rs.length:'暂无';
+  return {label,risk,stable:!!stable,summary:'独立 '+wins+'/'+valid.length+' · 应用 '+ratio(applied)+' · 复测 '+ratio(reviews)+' · 提示 '+valid.filter(r=>r.helped).length+' 次'};
+}
+function visibleQuestion(text){
+  const cut=text.search(/(?:判分标准|评分标准|评分细则|参考答案|解题要点)[：:]/);
+  return cut>0?text.slice(0,cut).trim():text;
+}
+function retrieve(files,query){
+  // 本地稀疏词频向量。中文按相邻双字切分，英文保留完整词。
+  function terms(text){
+    const tokens=normalize(text).match(/[a-z0-9_]+|[\u3400-\u9fff]+/g)||[];
+    return tokens.flatMap(t=>/^[a-z0-9_]/.test(t)||t.length===1?[t]:Array.from({length:t.length-1},(_,i)=>t.slice(i,i+2)));
+  }
+  const words=new Set(terms(query));
+  const docs=[];
+  for(const file of files){
+    for(let i=0;i<file.text.length;i+=420){
+      const text=file.text.slice(i,i+500);
+      const counts=new Map();
+      for(const t of terms(text))if(words.has(t))counts.set(t,(counts.get(t)||0)+1);
+      if(counts.size)docs.push({file,start:i,text,counts});
+      if(i+500>=file.text.length)break;
+    }
+  }
+  const freq=new Map();
+  for(const d of docs)for(const t of d.counts.keys())freq.set(t,(freq.get(t)||0)+1);
+  for(const d of docs){
+    d.score=normalize(d.text).includes(normalize(query))?8:0;
+    for(const [t,n] of d.counts)d.score+=Math.log(1+(docs.length+.5)/freq.get(t))*n/(n+.6+.5*d.text.length/500);
+  }
+  return docs.sort((a,b)=>b.score-a.score).slice(0,4);
+}
+const normalize=s=>s.toLowerCase().trim()
+const independent=r=>r.verdict==='correct'&&!r.helped
+const extra=document.querySelector('#extra')
+const tabs=[...document.querySelectorAll('nav button')]
+let minutes=15,historyRows=[],practical=null,roundStart=0
+const assessment=[{"name":"目标拆解","pass":true,"ms":713},{"name":"原文提取","pass":true,"ms":731},{"name":"范围覆盖","pass":true,"ms":1888},{"name":"错答归因","pass":true,"ms":738},{"name":"等价表达","pass":true,"ms":889},{"name":"七题分配","pass":true,"ms":6827},{"name":"变式复测","pass":true,"ms":819},{"name":"原文引用","pass":true,"ms":428}]
+const files=[
+ {title:'报价操作手册 · 型号核对',text:'客户咨询 T500 时，不能引用 T750 的报价。先按完整型号过滤，再进行语义检索与重排。A12 与 A12 Plus 也不能混用。'},
+ {title:'报价操作手册 · 版本有效性',text:'报价有效期必须覆盖询价日期。按生效日和截止日筛选，排除尚未启用或已经过期的版本。历史订单需要定位当时适用的版本。'},
+ {title:'客户沟通规范 · 证据边界',text:'若报价表未注明交期，请向生产部门确认后再回复客户。不得凭经验承诺发货时间。给出单价时附上对应的报价单编号。'}
+]
+function profile(t){
+ const rows=historyRows.filter(r=>r.t===t)
+ return {...evidence(rows),t,rows}
+}
+function sidebar(){
+ panel.innerHTML='<div class="row"><h2 style="margin:0">学习记忆</h2><span class="pill">本次访问</span></div>'+names.map((name,t)=>{
+ const {rows}=profile(t),last=rows.at(-1),correct=rows.filter(independent).length
+ return '<div class="line"><div class="row"><b>'+name+'</b><small>'+correct+' / '+rows.length+'</small></div><div class="meter"><span style="width:'+100*correct/(rows.length||1)+'%"></span></div><small>'+(!last?'等待诊断':last.helped&&last.ok?'提示后答对':last.ok?last.review?'独立复测通过':'独立答对':'建议强化')+'</small></div>'
+ }).join('')+'<p>条形图显示独立答对占比。使用提示会单独记录。</p><button class="alt" onclick="tab(1)">查看下一步计划 →</button>'
+}
+function tab(i){
+ tabs.forEach((b,j)=>b.classList.toggle('on',i===j))
+ stage.hidden=i!==0;extra.hidden=i===0;extra.replaceChildren()
+ if(i===1)agenda()
+ if(i===2)library()
+ if(i===3)report()
+ if(i===4)reviewProject()
+ window.scrollTo(0,0)
+}
+tabs.forEach((b,i)=>b.onclick=()=>tab(i))
+function agenda(){
+ const ranked=names.map((_,t)=>profile(t)).sort((a,b)=>(b.rows.length?b.risk:1)-(a.rows.length?a.risk:1))
+ extra.innerHTML='<span class="tag">学习目标 · 独立核验 AI 报价</span><h1>把时间留给最容易出错的环节</h1><p>每项预留 5 分钟。优先处理近期错误和依赖提示的考点，再安排未练习项。作答后自动重排。</p>'+[5,10,15].map(m=>'<button class="'+(m===minutes?'':'alt')+'" onclick="minutes='+m+';agenda()">'+m+' 分钟</button>').join('')
+ for(const {t,rows,risk} of ranked.slice(0,minutes/5)){
+ const row=document.createElement('div')
+ row.className='line'
+ row.innerHTML='<div class="row"><b>'+names[t]+'</b><small>5 分钟</small></div><p>'+(!rows.length?'未练习，先做诊断':risk>=2?'优先强化，最近答错或使用过提示':risk?'换一个场景，验证能否独立作答':'已独立通过，尝试新场景')+'</p>'
+ const button=document.createElement('button')
+ button.textContent='专项练习 →'
+ button.onclick=()=>{if(log.length&&!finished&&!confirm('开始专项练习会结束当前练习，已作答记录保留。继续吗？'))return;home();tab(0);quick=true;queue=[{t,i:rows.length%6,kind:'专项练习'}];ask()}
+ row.append(button);extra.append(row)
+ }
+}
+function library(){
+ extra.innerHTML='<span class="tag">本机检索算法 · 模拟企业资料</span><h1>查找报价依据</h1><p>输入关键词检索 3 份示例资料。公开版只展示匹配原文，本机版可进一步调用 DeepSeek 生成带引用的回答。</p><input type="search" aria-label="检索资料" value="交期" maxlength="100"><div id="shortcuts"></div><div id="hits"></div>'
+ const field=extra.querySelector('input'),hits=extra.querySelector('#hits')
+ function search(){
+ const results=retrieve(files,field.value)
+ hits.innerHTML=results.map((r,i)=>'<div class="note"><b>['+(i+1)+'] '+r.file.title+'</b><p>'+r.text+'</p></div>').join('')||'<p>暂无匹配原文，请换一个资料中的关键词。</p>'
+ }
+ for(const word of ['T500','有效期','交期']){
+ const b=document.createElement('button');b.className='alt';b.textContent=word;b.onclick=()=>{field.value=word;search()};extra.querySelector('#shortcuts').append(b)
+ }
+ field.oninput=search;search()
+}
+function report(){
+ const rows=historyRows,rev=rows.filter(r=>r.review),wrong=rows.filter(r=>!r.ok)
+ extra.innerHTML='<span class="tag">本次访问 · 练习与复测</span><h1>学习报告</h1>'
+ if(!rows.length){extra.innerHTML+='<p>还没有作答。完成两道快速体验题，就能比较第一次作答与换题复测的表现。</p><button onclick="tab(0)">去练习 →</button>';return}
+ extra.innerHTML+='<div class="note">独立答对 '+rows.filter(independent).length+' / '+rows.length+'　 ·　提示使用 '+rows.filter(r=>r.helped).length+' 次<br>换题复测 '+(rev.length?rev.filter(independent).length+' / '+rev.length+' 独立通过':'待完成')+'　 ·　最近一次实战 '+(practical===null?'未提交':practical+' / 3 项通过')+'</div><h2>按知识点回顾</h2>'+names.map((name,t)=>{
+ const p=profile(t)
+ return '<div class="line"><b>'+name+'</b><p>'+(p.rows.length?'最近 '+Math.min(10,p.rows.length)+' 次 · '+p.rows.slice(-10).filter(independent).length+' 次独立答对 · '+(p.risk>=2?'建议强化':p.risk?'建议再练':'已独立答对'):'尚未练习')+'</p></div>'
+ }).join('')+'<h2>错题回顾 · '+wrong.length+'</h2>'+wrong.map(r=>'<details><summary>'+bank[r.t][r.i][0]+'</summary><p>你的选择 · '+r.choice+'</p>'+bank[r.t][r.i][3]+'</details>').join('')+'<button onclick="tab(1)">按表现调整计划 →</button>'
+}
+function reviewProject(){
+ extra.innerHTML='<span class="tag">产品复盘 · 从自学痛点到可验证的功能</span><h1>读懂解析后，换个场景还会做吗？</h1><p>把「提示后答对」和「独立答对」分开记录。程序安排考点与复测时间，本机模型负责生成新题、批改简答题和解释错误。</p><div class="note"><b>本机版 · DeepSeek 实测</b><p>用自拟 SQL 材料发起 8 次调用，检查返回格式、题量、知识点覆盖、判分或引用等指定条件。以下是单次样例结果，不能推算整体准确率。</p>'+assessment.map(r=>'<div class="row"><span>'+r.name+'</span><small>'+(r.pass?'通过':'待查')+' · '+r.ms+' ms</small></div>').join('')+'</div><h2>检查通过后，为什么还要人工看题？</h2><p>一次实战题把评分细则写进题面，提前透露了 SQL 解法。为此我调整了提示词，要求评分要点只进入参考答案，并在显示题目时过滤评分段落。修正后仍需扩大样本验证。</p><h2>功能边界</h2><p>本机版支持课件导入、OCR、学习范围确认、AI 出题和持久化记录。这个公开页面用模拟资料和预设题库展示同一分题规则与检索算法，不收集个人资料。</p><button onclick="tab(0)">返回练习</button>'
+}
+let finished=false
+
 function home(){
+ finished=false;roundStart=historyRows.length;
  log=[];queue=[];quick=false;weak=[];practiceDone=false;sidebar()
- stage.innerHTML='<span class="tag">模拟工厂 · 外贸询盘</span><h1>客户问 T500，AI 却报了 T750 的价格</h1><p>今天学了检索增强生成（RAG）。试着排查报价错误，再用一份真实格式的询盘检验自己。</p><div class="note"><b>本次练习范围</b>'+names.map(n=>'<div>✓　'+n+'</div>').join('')+'</div><p>3 道诊断 → 6 道针对性练习 → 1 次报价实战</p>'
+ stage.innerHTML='<span class="tag"><span class="pill">V2.0</span>　模拟工厂 · 外贸询盘</span><h1>客户问 T500，AI 却报了 T750 的价格</h1><p>从一笔错误报价开始，体验学习手记如何发现薄弱点，再换一道题检验你能否独立应用。</p><div class="note"><b>本次练习范围</b>'+names.map(n=>'<div>✓　'+n+'</div>').join('')+'</div><p>3 道诊断 → 6 道针对性练习 → 1 次报价实战</p>'
  btn('一分钟体验 →',()=>{quick=true;queue=[{t:0,i:0,kind:'快速诊断'}];ask()})
  btn('完整练习 · 10 题',()=>{queue=names.map((_,t)=>({t,i:0}));ask()},'alt')
  stage.insertAdjacentHTML('beforeend','<p><small>快速体验只需两题。试试点「我不会」，再换个场景检验自己。</small></p>')
@@ -76,15 +215,16 @@ function ask(){
 function mark(j){
  const {t,i}=current,q=bank[t][i],ok=j===1
  log.push({...current,ok,helped,sec:Math.round((Date.now()-started)/1000),choice:j?q[j]:'我不会'})
+ historyRows.push({...log.at(-1),verdict:ok?'correct':'wrong'})
  sidebar()
  const repeat=!ok&&log.filter(r=>r.t===t).at(-2)?.ok===false
  stage.innerHTML='<span class="tag">'+names[t]+'</span><h1 class="'+(ok?'ok':'bad')+'">'+(ok?(helped?'提示后答对':'独立答对'):current.review?'复测仍需练习':'已加入本轮错题本')+'</h1><p>'+q[0]+'</p><div class="note"><b>'+q[1]+'</b><br>'+q[3]+'</div>'+(repeat?'<p>同一知识点连续失误，先复习基础规则</p><b>'+bank[t][0][3]+'</b><p>想一想，刚才哪条信息被忽略了？</p>':'')
  if(quick){
-   if(!current.review)btn('模拟次日 · 换题检验',()=>{queue=[{t:0,i:6,kind:'变式复测',review:true}];ask()})
+   if(!current.review)btn('模拟次日 · 换题检验',()=>{queue=[{t,i:6,kind:'变式复测',review:true}];ask()})
    else {
      const result=r=>!r.ok?'未通过':r.helped?'提示后答对':'独立答对'
-     stage.insertAdjacentHTML('beforeend','<p>初测 · '+result(log[0])+'　→　复测 · '+result(log[1])+'</p><p>'+(ok&&!helped?'你在新场景中独立识别了型号差异。':'建议继续练习完整型号匹配，下一次尝试独立判断。')+'</p>')
-     btn('返回首页',home)
+     stage.insertAdjacentHTML('beforeend','<p>初测 · '+result(log[0])+'　→　复测 · '+result(log[1])+'</p><p>'+(ok&&!helped?'你在新场景中独立通过了这个考点。':'建议继续练习这个考点，下一次尝试独立判断。')+'</p>')
+     finished=true;btn('查看学习报告',()=>tab(3));btn('返回首页',home,'alt')
    }
  }
  else if(current.review)btn(queue.length?'继续复测':'查看复测结果',queue.length?ask:summary)
@@ -92,17 +232,11 @@ function mark(j){
  else btn(queue.length?(repeat?'理解后继续':'下一题 →'):'进入报价实战',queue.length?ask:task)
 }
 function plan(){
- const rank=r=>!r.ok?2:r.helped?1:0
- const sorted=[...log].sort((a,b)=>rank(b)-rank(a))
- weak=sorted.filter(rank).map(r=>r.t)
- const focus=weak.length?weak:sorted.map(r=>r.t)
+ const memory=names.map((topic,t)=>{const past=historyRows.slice(0,roundStart).filter(r=>r.t===t).slice(-5);return {topic,wrong:past.some(r=>!r.ok),hints:past.some(r=>r.helped)}})
+ const assigned=trainingPlan(log.map(r=>({topic:names[r.t],verdict:r.ok?'correct':'wrong',helped:r.helped})),memory)
  const used=[0,0,0]
- for(let k=0;k<5;k++){
- const t=focus[k%focus.length];queue.push({t,i:++used[t],kind:weak.length?'薄弱强化':'进阶练习'})
- }
- const t=sorted.at(-1).t
- queue.push({t,i:++used[t],kind:'巩固练习'})
- stage.innerHTML='<span class="tag">诊断完成 · 3 / 10</span><h1>'+(weak.length?'优先练习'+names[weak[0]]:'全部独立答对，进入进阶练习')+'</h1><p>剩余 7 题按 70% / 20% / 10% 取整。答错的考点优先，其次是使用提示的考点。</p><div class="note">5 道'+(weak.length?'强化':'进阶')+'题 · '+focus.map(x=>names[x]+' × '+queue.slice(0,5).filter(r=>r.t===x).length).join('、')+'<br>1 道巩固题 · '+names[t]+'<br>1 道实战题 · 提交报价方案</div>'
+ queue=assigned.slice(0,6).map(r=>{const t=names.indexOf(r.topic);return {t,i:++used[t],kind:r.kind}})
+ stage.innerHTML='<span class="tag">诊断完成 · 3 / 10</span><h1>接下来怎么练？</h1><p>本轮错误权重最高，使用提示次之。此前 5 次记录中的错误或提示只增加少量权重。</p><div class="note"><b>5 道针对性练习 + 1 道巩固</b><p>'+names.map((x,t)=>x+' × '+used[t]).join('、')+'</p>最后用一份模拟报价验证应用能力。</div>'
  btn('开始练习 →',ask)
 }
 function task(){
@@ -114,13 +248,14 @@ function task(){
  const vals=groups.map((_,k)=>stage.querySelector('input[name=g'+k+']:checked')?.value)
  if(vals.includes(undefined)){out.textContent='请完成三项选择。';return}
  const pass=vals.map((v,k)=>Number(v)===[2,1,1][k])
- practiceDone=pass.every(Boolean)
+ practical=pass.filter(Boolean).length;practiceDone=pass.every(Boolean)
  stage.innerHTML='<span class="tag">实战评分</span><h1>'+pass.filter(Boolean).length+' / 3 项通过</h1><div class="note">'+pass.map((p,k)=>(p?'✓ ':'✗ ')+['依据应为 C，型号与日期都匹配','单价应为 ¥32/件','交期需确认，不能擅自承诺'][k]).join('<br>')+'</div><p>参考回复：500 件 T500 单价为 ¥32/件，依据为 6 月报价单 C。交期待生产部门确认后回复。</p>'
  if(!practiceDone)btn('修改报价',task,'alt')
  btn('查看学习记录',summary)
  })
 }
 function summary(){
+ finished=true;
  const errors=log.filter(r=>!r.ok&&!r.review)
  const topics=[...new Set(errors.map(r=>r.t))]
  const retest=log.filter(r=>r.review)
@@ -128,7 +263,7 @@ function summary(){
  stage.innerHTML='<span class="tag">学习回顾</span><h1>独立答对 '+independent+' / 9 题</h1><p>报价实战 · '+(practiceDone?'已通过':'需要再练')+'　｜　提示使用 '+log.filter(r=>!r.review&&r.helped).length+' 次</p><h2>本轮错题本</h2>'+(errors.length?errors.map(r=>'<details><summary>'+names[r.t]+' · '+r.sec+' 秒</summary>'+bank[r.t][r.i][0]+'<p>你的选择：'+r.choice+'</p>'+bank[r.t][r.i][3]+'</details>').join(''):'<p>本轮没有错题。</p>')
  if(retest.length)stage.insertAdjacentHTML('beforeend','<div class="note">模拟次日 · 每个错题知识点换题一次<br>'+retest.map(r=>names[r.t]+' · '+(r.ok?(r.helped?'提示后通过':'独立通过'):'仍需练习')).join('<br>')+'</div>')
  else if(topics.length)btn('模拟次日 · 换题复测',()=>{queue=topics.map(t=>({t,i:6,kind:'变式复测',review:true}));ask()})
- btn('重新体验',home,'alt')
+ btn('查看学习报告',()=>tab(3));btn('重新体验',home,'alt')
 }
 home()
 </script></html>
