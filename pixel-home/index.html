@@ -24,7 +24,32 @@ button:focus-visible span,.active span{visibility:visible}
 #veil svg+svg{left:auto;right:0;scale:-1 1}
 @media(max-aspect-ratio:1/1){#home{width:170vw}#work span{bottom:110%}}
 </style>
-<main id="home" aria-label="嘿！你发现我啦！一个有点好奇、有点想法、还在不断成长的人。"><button id="enter" aria-label="看看我是个怎样的人" onclick="travel(true)"></button></main>
+<style>
+#resumeEntry,#resumeGate,#resumeGate button{color:#583311;background:#fff6d6;border:3px solid #643913;border-radius:6px;box-shadow:0 3px #ae6828}
+#resumeEntry{left:50%;top:87.5%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;white-space:nowrap;padding:0 16px;height:clamp(32px,6dvh,46px);font-size:clamp(14px,2dvh,18px);font-weight:700;z-index:1}
+#resumeEntry:hover,#resumeGate button:enabled:hover{background:#ffe298}
+#resumeGate{width:min(330px,78vw);padding:24px 16px;text-align:center;box-shadow:inset 0 0 0 5px #ffdf8d,0 7px #ae6828}
+#resumeGate::backdrop{background:#43230980}
+#resumeGate h2{margin:8px 0;font-size:22px}
+#resumeGate p{font-size:14px;margin:8px 0 16px}
+#resumeGate input{box-sizing:border-box;width:90%;padding:12px;border:2px solid #b68a54;background:#fffbed;border-radius:4px;font:inherit;text-align:center}
+#resumeGate small{display:block;margin:8px 0 20px;color:#775128}
+#resumeGate button{position:static;padding:7px 22px;margin:0 5px 4px;font-weight:bold}
+#resumeGate button:disabled{opacity:.52;cursor:default}
+#resumeGate button:enabled{background:#ffcb59}
+@media(max-height:460px){#resumeEntry{height:28px;font-size:13px}}
+</style>
+<main id="home" aria-label="嘿！你发现我啦！一个有点好奇、有点想法、还在不断成长的人。"><button id="enter" aria-label="看看我是个怎样的人" onclick="travel(true)"></button>
+<button id="resumeEntry" aria-haspopup="dialog" onclick="document.getElementById('resumeGate').showModal()">
+<svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M4 8V2h2V0h6v2h2v6h3v12H1V8z"/><path fill="#fff6d6" d="M6 3h6v5H6z"/><path fill="#ffbd3f" d="M3 10h12v8H3z"/><path fill="currentColor" d="M7 12h4v3h-1v2H8v-2H7z"/></svg>查看个人简历</button></main>
+<dialog id="resumeGate" aria-labelledby="resumeHeading" aria-describedby="resumeStatus">
+<svg width="64" height="44" viewBox="0 0 32 22" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ffcb59" stroke="#643913" stroke-width="2" d="M1 1h30v20H1z"/><path fill="#fff1b5" stroke="#643913" stroke-width="2" d="M1 1h30L16 14z"/><path fill="#ca5727" d="M13 10h6v6h-6z"/></svg>
+<h2 id="resumeHeading">小飞的个人简历</h2>
+<p id="resumeStatus">简历待上传，暂未开放查看。</p>
+<input type="password" aria-label="简历访问密码" placeholder="请输入访问密码" minlength="16" maxlength="64" autocomplete="off" disabled>
+<small>访问密码为 16–64 位，区分大小写</small>
+<form method="dialog"><button type="button" disabled>解锁</button><button autofocus>返回</button></form>
+</dialog>
 <button id="back" hidden onclick="travel(false)">← 返回首页</button>
 <main id="room" hidden aria-label="我的像素小屋">
 <button id="me" aria-label="认识我"><span><b>认识我</b>来坐坐吧，聊聊我是一个怎样的人。</span></button>
