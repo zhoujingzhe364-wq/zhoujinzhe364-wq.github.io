@@ -1,11 +1,3 @@
-const travelPlaces=[
- ['天津','Tianjin',117.20,39.13],['衡水','Hengshui',115.67,37.74],['沧州','Cangzhou',116.84,38.30],
- ['德州','Dezhou',116.36,37.44],['沈阳','Shenyang',123.43,41.80],['大连','Dalian',121.61,38.91],
- ['唐山','Tangshan',118.18,39.63],['北京','Beijing',116.41,39.90],['淄博','Zibo',118.05,36.81],
- ['石家庄','Shijiazhuang',114.51,38.04],['济南','Jinan',117.12,36.65],['青岛','Qingdao',120.38,36.07],
- ['苏州','Suzhou',120.58,31.30],['徐州','Xuzhou',117.28,34.21],['秦皇岛','Qinhuangdao',119.60,39.94]
-]
-const initialTrips=travelPlaces.map(([title,en,lon,lat],i)=>({title,en,lon,lat,year:String(i<7?2026:i<14?2025:2024),art:'covers/'+i+'.png'}))
 function cityDetails(parent,city,expand){
  parent.replaceChildren()
  const hero=city.cover||city.art

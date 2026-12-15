@@ -1,0 +1,57 @@
+#books{left:40%;top:6%;width:20%;height:14%}
+#diary{left:39.5%;top:34%;width:8.6%;height:6%}
+#diary svg{display:block;width:100%;height:100%;overflow:visible;shape-rendering:crispEdges;filter:drop-shadow(1px 2px 1px #59300a)}
+#diary:hover svg,#diary:focus-visible svg{filter:drop-shadow(0 0 5px #ffe960) brightness(1.18)}
+body #tip.below:after{top:-9px;bottom:auto;transform:rotate(225deg)}
+#leisure{width:min(720px,94vw);padding:0;box-sizing:border-box;max-height:90dvh;color:#512b13;background:#fff4d2;border:4px solid #562e15;box-shadow:0 7px #b57235,0 11px #542b14;overscroll-behavior:contain;overflow-wrap:anywhere}
+#leisure::backdrop{background:#321a0a99;backdrop-filter:blur(6px)}
+#leisure button{position:static;color:inherit;min-height:42px;padding:7px 10px;font:600 15px system-ui}
+#leisure button:disabled{opacity:.45;cursor:default}
+#leisure header,.pager,.featureTitle{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#leisure header{position:sticky;top:0;background:#ffcc5f;border-bottom:3px solid #663514;padding:4px;z-index:1}
+#leisure #lifeClose{font-size:24px;width:44px}
+#leisure button:hover:not(:disabled),#leisure button[aria-pressed=true]{background:#ffd56d}
+#leisure button:focus-visible{outline:3px solid #275c5d;outline-offset:-3px}
+#lifeBody{padding:clamp(12px,3vw,28px)}
+.cabinet{display:grid;grid-template-columns:1fr 1fr;border:7px solid #974a20;outline:3px solid #572608;background:repeating-linear-gradient(90deg,#bd6c36 0 30px,#b25e2c 31px 32px,#c1723a 33px 63px)}
+#leisure .cabinet button{display:grid;justify-items:center;align-items:end;padding:16px 0;background:linear-gradient(#4921068c,transparent 28%,#ffc96735);box-shadow:inset 0 -9px #f9b45b,inset 0 -12px #703510;border-bottom:5px solid #78330f}
+.cabinet strong{color:#482608;background:#ffdf93;padding:4px 12px;border:2px solid #63330f}
+.cabinet svg,.interestPage svg{width:clamp(76px,13vw,125px);stroke:#472816;stroke-width:2;shape-rendering:crispEdges;filter:drop-shadow(0 5px 0 #46230f50)}
+.motto{text-align:center;margin:22px 0 0}
+.featureTitle{justify-content:start}
+.featureTitle svg,.rack svg{width:64px}
+.rack{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.rack>div{padding:12px;background:#ffe6a7;border:2px solid #9b5824;box-shadow:0 3px #b47039;display:grid;justify-items:center;align-items:center}
+.rack.sport>div{flex:1;text-align:center}
+.rack.read{align-items:end;gap:4px;border-bottom:10px ridge #af632f;padding:0 4px}
+.rack.read>div{writing-mode:vertical-rl;letter-spacing:4px;color:#fff9ce;background:#286461;border-color:#603117;min-height:135px;padding:9px;box-shadow:inset 0 5px #ffc655,inset 0 -5px #ffc655}
+.rack.read>div:nth-child(even){min-height:155px;background:#913826}
+.rack.read>div:nth-child(3n){background:#354970}
+.memory{border-top:2px dashed #bf8141;padding:12px 0}
+.memory summary{cursor:pointer;font-weight:700}
+.memory img{max-width:100%;max-height:42vh;display:block;margin:12px 0}
+.book{display:grid;grid-template-columns:38% 1fr;border:5px solid #994423;background:#fffae5;box-shadow:0 4px #663014}
+.book nav,.chapters{padding:14px;min-width:0}
+.book nav{background:linear-gradient(90deg,#fff7d7 85%,#ebcf94);border-right:1px solid #b98150}
+#leisure .book button{display:block;text-align:left;width:100%;border-bottom:1px solid #dfc38d}
+.chapters small,.chapters strong{display:block}
+.sheet{background:repeating-linear-gradient(#fffae2 0 31px,#e6d7af 31px 32px);padding:20px;border-left:5px solid #b24728;transform-origin:left}
+.sheet p,.interestPage p{white-space:pre-wrap;line-height:32px}
+.pager{margin-top:12px}
+@media(prefers-reduced-motion:no-preference){
+ .cabinet svg{animation:bob 3s ease-in-out infinite}
+ .cabinet button:nth-child(2) svg{animation-delay:-1s}
+ .cabinet button:nth-child(3) svg{animation-delay:-2s}
+ .cabinet button:hover svg{translate:0 -6px}
+ .sheet{animation:leaf .32s ease-out}
+ @keyframes bob{50%{transform:translateY(-4px)}}
+ @keyframes leaf{from{transform:perspective(900px) rotateY(-28deg);opacity:.4}}
+}
+@media(max-width:540px){
+ #diary{top:33%;height:9%;left:38%;width:12%}
+ #leisure button{font-size:14px;padding:6px}
+ .book{grid-template-columns:1fr}
+ .book nav{display:grid;grid-template-columns:1fr 1fr;padding:6px}
+ .rack.sport>div{padding:5px;font-size:14px}
+ .rack svg{width:46px}
+}

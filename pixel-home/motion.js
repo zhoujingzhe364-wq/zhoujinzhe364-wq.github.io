@@ -37,13 +37,17 @@ const spots=[...room.querySelectorAll('button')]
 const paths=[
 [261,468,272,431,304,404,348,404,378,420,392,450,392,500,378,525,414,552,448,612,490,648,514,709,517,790,551,827,552,856,503,870,486,891,441,891,406,853,406,817,375,751,302,716,276,654,269,584,291,534,270,505],
 [705,237,879,253,874,374,806,367,806,397,752,389,752,361,702,347],
-[1159,520,1167,481,1196,444,1249,426,1284,429,1325,451,1350,493,1351,548,1320,596,1262,617,1215,609,1172,566]]
+[1159,520,1167,481,1196,444,1249,426,1284,429,1325,451,1350,493,1351,548,1320,596,1262,617,1215,609,1172,566],
+[640,76,697,72,800,97,810,122,918,141,919,201,638,170],
+[611,392,638,353,741,362,713,403,611,395]]
 function positionTip(){
  if(!current)return
  const r=current.getBoundingClientRect(),x=r.left+r.width/2
  const left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,x-tip.offsetWidth/2))
  tip.style.left=left+'px'
- tip.style.top=Math.max(58,r.top-tip.offsetHeight-12)+'px'
+ const below=r.top-tip.offsetHeight<68
+ tip.classList.toggle('below',below)
+ tip.style.top=(below?r.bottom+10:r.top-tip.offsetHeight-12)+'px'
  tip.style.setProperty('--tail',Math.max(9,Math.min(tip.offsetWidth-25,x-left-8))+'px')
 }
 function show(s){
@@ -77,9 +81,13 @@ for(const s of spots){
  if(zoom===s){resetView();return}
  show(s);zoom=s;tone(784)
  {
-  const panel=s.id==='me'?profile:s.id==='work'?journal:atlas
+  const panel=s.id==='me'?profile:s.id==='work'?journal:s.id==='life'?atlas:leisure
   show(null)
-  setTimeout(()=>{if(zoom===s&&!panel.open)panel.showModal()},reduced.matches?0:570)
+  setTimeout(()=>{
+   if(zoom!==s||panel.open)return
+   if(panel===leisure)openLeisure(s.id)
+   panel.showModal()
+  },reduced.matches?0:570)
  }
  const x=(s.offsetLeft+s.offsetWidth/2)/room.offsetWidth
  const y=(s.offsetTop+s.offsetHeight/2)/room.offsetHeight
@@ -92,7 +100,7 @@ for(const s of spots){
 back.onclick=()=>{tone(392);if(zoom)resetView();else{show(null);travel(false)}}
 document.querySelector('#enter').onclick=()=>{tone(523);travel(true)}
 document.addEventListener('keydown',e=>{
- if(profile.open||journal.open||atlas.open){if(e.key==='Escape')e.stopImmediatePropagation();return}
+ if(document.querySelector('dialog[open]')){if(e.key==='Escape')e.stopImmediatePropagation();return}
  if(e.key==='Escape'&&!room.hidden){e.stopImmediatePropagation();back.click()}
 },true)
 window.addEventListener('resize',positionTip)
@@ -165,21 +173,37 @@ function frame(t){
 Promise.all([hero.decode(),scene.decode()]).then(()=>requestAnimationFrame(frame))
 
 const profile=document.querySelector('#profile')
-
-const replies=[
- ['你是一个怎样的人？','一个对世界保持好奇，对生活保持热情的人。\n\n喜欢探索未知，也享受平凡生活中的小确幸。希望自己永远有勇气尝试，有能力改变，有耐心成长。'],
- ['为什么对 AI 和产品感兴趣？','我喜欢探索新鲜事物，而 AI 让我看到了很多以前想象不到的可能性。产品设计则让我有机会把这些可能性变成真实、有用的东西。'],
- ['平时有什么兴趣爱好？','喜欢旅行，去不同的城市感受不同的生活。\n\n喜欢运动，让身体保持活力；喜欢阅读，让思想保持丰富。也喜欢研究 AI 和新科技，探索未来的无限可能。\n\n在路上认识世界，在独处中认识自己。'],
- ['你对未来有什么规划？','不想过早给未来设限。趁着年轻，多尝试、多体验、多学习，找到真正热爱且愿意长期坚持的事情。'],
- ['有什么想对我说的吗？','谢谢你愿意花时间了解我。\n\n无论此刻的你正处于人生的哪个阶段，都希望你能坚定地走自己的路，慢一点也没关系。']
-]
+const bioData=growthData.person
+const replies=bioData.chat||[]
+const owner=bioData.nickname||'我'
+document.querySelector('#desktop h1').textContent=owner+'的电脑'
+document.querySelector('#atlas header strong').textContent=owner+'的旅行足迹'
+const identity=profile.querySelector('.identity div:last-child')
+const heading=put(identity,'h1',owner+' ')
+if(bioData.age!=null)put(heading,'small',bioData.age+' 岁').id='age'
+for(const line of [bioData.hometown,[bioData.school,bioData.education].filter(Boolean).join(' · '),bioData.major]){
+ if(line)put(identity,'div',line)
+}
+if(bioData.tags)put(identity,'strong',bioData.tags)
+const copy=profile.querySelector('#bioCopy')
+if(bioData.about){
+ put(copy,'h2','关于我')
+ for(const line of bioData.about.split('\n'))if(line)put(copy,'p',line)
+}
+const updates=[['正在学习','learning'],['正在做的事','doing'],['近期目标','goal'],['最近的想法','thought']].filter(([,k])=>bioData[k])
+if(updates.length){
+ put(copy,'h2','最近动态')
+ const dl=put(copy,'dl')
+ for(const [label,k] of updates){put(dl,'dt',label);put(dl,'dd',bioData[k])}
+}
+profile.querySelector('#talk').hidden=!replies.length
 const answer=profile.querySelector('#answer'),questions=profile.querySelector('#questions')
 let typing
 function switchPanel(chatting){
  clearInterval(typing)
  profile.querySelector('#bio').hidden=chatting
  profile.querySelector('#chat').hidden=!chatting
- profile.querySelector('#heading').textContent=chatting?'和小飞聊聊':'角色档案'
+ profile.querySelector('#heading').textContent=chatting?'和'+owner+'聊聊':'角色档案'
  answer.textContent='你好呀，想了解我些什么？'
  for(const item of questions.children)item.ariaPressed='false'
  if(profile.open)(chatting?questions.firstChild:profile.querySelector('#closeCard')).focus({preventScroll:true})

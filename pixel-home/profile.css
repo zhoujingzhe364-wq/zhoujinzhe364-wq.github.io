@@ -9,6 +9,8 @@
 .portrait{width:116px;aspect-ratio:1;flex:none;background:#ffefb9 url(home.png) 50% 1%/565% auto;border:3px solid #693a19;box-shadow:0 3px #dda24c}
 #profile h1{font-size:25px;margin:0}
 #age{font-size:15px}
+#profile #talk[hidden]{display:none}
+#profile{overflow-wrap:anywhere}
 .identity strong,dt{color:#93410d;font-weight:700}
 #profile h2{font-size:17px;margin:14px 0 8px;border-bottom:2px dashed #e2ae5f;padding-bottom:4px}
 #profile h2:before{content:"";display:inline-block;width:9px;height:9px;background:#e88a1c;margin-right:9px;transform:rotate(45deg)}

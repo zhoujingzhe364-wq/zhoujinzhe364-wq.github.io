@@ -4,7 +4,7 @@ const atlas=document.querySelector('#atlas')
  const cards=atlas.querySelector('#postcards'),tip=atlas.querySelector('#mapTip'),viewer=document.querySelector('#viewer')
  const canvas=atlas.querySelector('#earth'),ctx=canvas.getContext('2d')
  const lights=put(atlas.querySelector('#sky'),'div',null,'pinLights')
- const cities=growthData.trips??initialTrips
+ const cities=growthData.trips
  const rad=Math.PI/180, clamp=(v,a,b)=>Math.max(a,Math.min(v,b))
  let lat=37,lon=118,scale=2.15,visible=cities,pixels,pins=[],drag,queued=false,lastTop=0,previous
  const texture=new Image()
@@ -130,7 +130,8 @@ const atlas=document.querySelector('#atlas')
  atlas.oncancel=e=>{e.preventDefault();leave()}
  atlas.onclose=()=>{
   if(!page.hidden)leave()
-  atlas.scrollTop=0;resetView()
+  atlas.scrollTop=0
+  if(!document.querySelector('#leisure').open)resetView()
  }
  const nav=atlas.querySelector('nav')
  for(const year of ['全部',...new Set(cities.map(c=>c.year).sort().reverse())]){

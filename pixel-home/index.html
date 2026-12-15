@@ -30,6 +30,8 @@ button:focus-visible span,.active span{visibility:visible}
 <button id="me" aria-label="认识我"><span><b>认识我</b>来坐坐吧，聊聊我是一个怎样的人。</span></button>
 <button id="work" aria-label="成长与创造"><span><b>成长与创造</b>这里藏着我的经历、作品和那些奇妙的想法。</span></button>
 <button id="life" aria-label="生活与思考 · 旅行足迹"><span><b>生活与思考</b>一起看看我走过的地方。</span></button>
+<button id="books" aria-label="兴趣爱好"><span><b>兴趣爱好</b>打开我的热爱收藏柜。</span></button>
+<button id="diary" aria-label="思考随笔"><svg viewBox="0 0 56 32" aria-hidden="true"><g stroke="#542610" stroke-width="1.5" stroke-linejoin="round"><path fill="#7b3220" d="M2 21L14 3 53 7V13L40 31 2 27Z"/><path fill="#ffedba" d="M3 22L40 25 52 9V13L40 29 3 25Z"/><path fill="#b9402a" d="M2 21L15 2 54 6 41 25Z"/><path fill="#e5863c" d="M3 21L15 2 20 3 8 22Z"/></g><path fill="#ffdf86" d="M22 8L41 10 37 16 18 14Z"/><path fill="#85412b" d="M23 10L37 11 36 13 22 12Z"/><path fill="#bd3221" d="M30 25H34L30 32 28 30 25 31Z"/></svg><span><b>思考随笔</b>翻翻我的笔记本。</span></button>
 </main>
 <div id="veil" hidden aria-hidden="true"><svg viewBox="0 0 100 120" preserveAspectRatio="none" shape-rendering="crispEdges">
 <path fill="#fffcdf" stroke="#ffe3aa" stroke-width="2" d="M-3 -4H86V6H93V12H97V23H94V28H88V35H84V40H91V45H98V52H101V67H96V74H89V82H85V87H94V93H98V104H94V111H86V125H-3Z"/>
@@ -61,24 +63,8 @@ async function travel(inside){
 <dialog id="profile" aria-labelledby="heading">
 <header><strong id="heading">角色档案</strong><button id="closeCard" aria-label="返回小屋">×</button></header>
 <section id="bio">
-<div class="identity"><div class="portrait"></div><div>
-<h1>小飞 <small id="age">20 岁</small></h1>
-<div>河北省衡水市</div>
-<div>天津工业大学 · 本科</div>
-<div>网络空间安全</div>
-<strong>积极　热情　乐观</strong>
-</div></div>
-<h2>关于我</h2>
-<p>我是小飞，来自河北衡水。</p>
-<p>在天津工业大学学习网络空间安全，也在生活中学习如何成为更好的自己。</p>
-<p>保持热情，保持好奇，保持乐观。慢慢探索，慢慢成长。</p>
-<h2>最近动态</h2>
-<dl>
-<dt>正在学习</dt><dd>AI Agent、产品设计</dd>
-<dt>正在做的事</dt><dd>搭建自己的个人网站</dd>
-<dt>近期目标</dt><dd>找到一份心仪的实习</dd>
-<dt>最近的想法</dt><dd>让想法落地比想法本身更重要。</dd>
-</dl>
+<div class="identity"><div class="portrait"></div><div></div></div>
+<div id="bioCopy"></div>
 <button id="talk">和我聊聊 →</button>
 </section>
 <section id="chat" hidden>
@@ -96,7 +82,7 @@ async function travel(inside){
     <button id="exitJournal" aria-label="关闭并返回小屋">×</button>
   </header>
   <div id="desktop">
-    <h1>小飞的电脑</h1>
+    <h1>我的电脑</h1>
     <div class="shortcuts">
       <button id="portfolio"><svg viewBox="0 0 32 28" aria-hidden="true"><path fill="#ec913c" d="M2 24V4H13V7H29V24Z"/><path fill="#fffad8" d="M6 17V9H25V17Z"/><path fill="#ffd55e" d="M2 25V12H30V25Z"/><path stroke="#fff4ad" d="M5 15H27"/></svg>我的项目</button>
       <button id="jobs"><svg viewBox="0 0 32 28" aria-hidden="true"><path fill="none" d="M11 8V3H21V8"/><path fill="#c57148" d="M2 25V8H30V25Z"/><path fill="#eeac63" d="M2 8H30V16H2Z"/><path fill="#ffda64" d="M13 14H19V19H13Z"/></svg>工作经历</button>
@@ -112,7 +98,7 @@ async function travel(inside){
 </dialog>
 <link rel="stylesheet" href="travel.css">
 <dialog id="atlas" aria-label="旅行足迹">
- <header><button id="atlasBack">← 返回小屋</button><strong>小飞的旅行足迹</strong><button id="atlasExit" aria-label="关闭旅行足迹">×</button></header>
+ <header><button id="atlasBack">← 返回小屋</button><strong>我的旅行足迹</strong><button id="atlasExit" aria-label="关闭旅行足迹">×</button></header>
  <div id="travelHome">
   <div id="sky">
    <canvas id="earth" tabindex="0" aria-label="拖动旋转地球，滚轮缩放，方向键旋转"></canvas>
@@ -126,10 +112,16 @@ async function travel(inside){
  <div id="cityPage" hidden></div>
 </dialog>
 <dialog id="viewer"><button aria-label="关闭大图">×</button><img alt="旅行照片"></dialog>
-<script src="motion.js"></script>
+<link rel="stylesheet" href="life.css">
+<dialog id="leisure" aria-labelledby="lifeTitle">
+ <header><button id="lifeBack">← 返回小屋</button><strong id="lifeTitle"></strong><button id="lifeClose" aria-label="关闭并返回小屋">×</button></header>
+ <div id="lifeBody"></div>
+</dialog>
 <script src="projects.js"></script>
 <script src="journal.js"></script>
+<script src="motion.js"></script>
 <script src="growth.js"></script>
 <script src="travel.js"></script>
 <script src="earth.js"></script>
-<script src="atlas.js"></script></html>
+<script src="atlas.js"></script>
+<script src="life.js"></script></html>
