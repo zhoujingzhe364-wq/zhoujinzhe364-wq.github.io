@@ -15,6 +15,13 @@ function control(parent,label,action){
  return el
 }
 const filters=journal.querySelector('nav')
+function experience(parent,p){
+ if(!/^https?:\/\//i.test(p.url||''))return
+ const link=put(parent,'a','立即体验 '+p.title+' ↗','launch')
+ link.href=p.url
+ link.target='_blank'
+ link.rel='noopener noreferrer'
+}
 for(const label of ['全部','进行中','已完成','已暂停']){
  if(label==='已暂停'&&!projects.some(p=>p.status===label))continue
  const group=projects.filter(p=>label==='全部'||p.status===label)
@@ -26,12 +33,13 @@ for(const label of ['全部','进行中','已完成','已暂停']){
    const card=control(entries,'',()=>openProject(p,card))
    card.ariaLabel='查看'+p.title+'详情'
    const cover=p.cover||p.shots?.[0]?.src
-   if(cover){const img=put(card,'img');img.alt='';img.src=cover}
+   if(cover){const img=put(card,'img');img.alt='';img.loading='lazy';img.src=cover}
    const info=put(card,'div')
    put(info,'small',[p.status,p.version].filter(Boolean).join('　/　'))
    put(info,'strong',p.title)
    put(info,'p',p.summary)
-   put(info,'b','查看任务详情 →')
+   put(info,'b','查看项目详情 →')
+   experience(entries,p)
   }
  })
 }
@@ -42,9 +50,11 @@ function openProject(p,card){
  shelf.hidden=true
  detail.replaceChildren()
  detail.hidden=false
- up.textContent='← 任务簿'
+ up.textContent='← 项目体验中心'
  put(detail,'small',p.status+'　'+(p.version||''))
  put(detail,'h1',p.title)
+ experience(detail,p)
+ if(p.url&&p.demo)put(detail,'p',p.demo)
  let n=0
  function section(title){
   const box=put(detail,'section')
@@ -121,12 +131,6 @@ function openProject(p,card){
   }
  }
  timeline('产品设计思路',p.design)
- if(p.url){
-  const block=section('在线体验')
-  if(p.demo)put(block,'p',p.demo)
-  const link=put(block,'a','立即体验 '+p.title+' ↗','launch')
-  link.href=p.url;link.target='_blank';link.rel='noopener noreferrer'
- }
  timeline('项目复盘与个人收获',p.review)
  journal.scrollTop=0
  up.focus({preventScroll:true})

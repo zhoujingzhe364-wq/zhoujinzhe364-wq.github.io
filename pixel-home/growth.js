@@ -29,6 +29,28 @@ function skillInfo(parent,skill,items,visit){
  }
 }
 if(desktop){
+ const latest=projects.find(p=>!p.hidden&&/^https?:\/\//i.test(p.url||''))
+ if(latest)experience(desktop,latest)
+ const dock=put(desktop,'div',null,'deskDock')
+ const recent=put(journal,'div',null,'growthPage')
+ put(recent,'h1','近期动态')
+ const updates=put(recent,'div',null,'track')
+ for(const [key,label] of [['doing','正在做的事'],['learning','正在学习'],['thought','最近的想法']]){
+  const value=growthData.person?.[key]
+  if(!value)continue
+  const note=put(updates,'article')
+  put(note,'small',label)
+  put(note,'strong',value)
+ }
+ if(updates.childElementCount)control(dock,'近期动态 →',()=>enter(recent,'电脑桌面'))
+ const {email}=growthData.person||{}
+ const mail=put(journal,'div',null,'growthPage')
+ if(email){
+  control(dock,'✉ 联系我',()=>enter(mail,'电脑桌面'))
+  put(mail,'h1','联系信箱')
+  put(mail,'p',email)
+  put(mail,'a','写邮件 ↗','launch').href='mailto:'+email
+ }
  const {jobs,skills}=growthData
  const all=[...projects,...jobs]
  const timeline=put(journal,'div',null,'growthPage')
@@ -43,7 +65,7 @@ if(desktop){
  let page=desktop
  function display(next,scroll=0,focus=up){
   page=next
-  for(const el of [desktop,shelf,timeline,treePage,detail])el.hidden=el!==page
+  for(const el of [desktop,shelf,timeline,treePage,detail,recent,mail])el.hidden=el!==page
   up.textContent=stack.at(-1)?.label||'← 返回小屋'
   journal.scrollTop=scroll
   if(journal.open)focus.focus({preventScroll:true})

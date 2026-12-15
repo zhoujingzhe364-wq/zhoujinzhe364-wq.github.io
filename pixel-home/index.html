@@ -1,4 +1,14 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我的像素小屋</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我的像素小屋 · 项目与生活</title>
+<meta name="description" content="走进我的像素小屋，体验 AI 学习伴侣，翻看成长经历、旅行足迹和生活随笔。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="嘿！你发现我啦！｜我的像素小屋">
+<meta property="og:description" content="点开电脑看作品，转动地球看足迹，再和小智聊聊天。">
+<meta property="og:url" content="https://zhoujingzhe364-wq.github.io/zhoujinzhe364-wq.github.io/pixel-home/">
+<meta property="og:image" content="https://zhoujingzhe364-wq.github.io/zhoujinzhe364-wq.github.io/pixel-home/home.png">
+<meta property="og:image:alt" content="暖黄色云朵之间，戴眼镜的像素人物向你挥手">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="avatar.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="home.png" fetchpriority="high">
 <style>
 body{margin:0;height:100dvh;background:#fff0be;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#492808;font:16px system-ui}
 main{position:relative;flex:none;width:min(100vw,177.68dvh);aspect-ratio:1672/941;background:url(home.png) center/cover}
@@ -45,11 +55,28 @@ button:focus-visible span,.active span{visibility:visible}
 <dialog id="resumeGate" aria-labelledby="resumeHeading" aria-describedby="resumeStatus">
 <svg width="64" height="44" viewBox="0 0 32 22" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ffcb59" stroke="#643913" stroke-width="2" d="M1 1h30v20H1z"/><path fill="#fff1b5" stroke="#643913" stroke-width="2" d="M1 1h30L16 14z"/><path fill="#ca5727" d="M13 10h6v6h-6z"/></svg>
 <h2 id="resumeHeading">小飞的个人简历</h2>
-<p id="resumeStatus">简历待上传，暂未开放查看。</p>
-<input type="password" aria-label="简历访问密码" placeholder="请输入访问密码" minlength="16" maxlength="64" autocomplete="off" disabled>
-<small>访问密码为 16–64 位，区分大小写</small>
-<form method="dialog"><button type="button" disabled>解锁</button><button autofocus>返回</button></form>
+<p id="resumeStatus" role="status">请输入访问密码，区分大小写。</p>
+<form id="unlockResume" method="dialog" autocomplete="off">
+<input type="password" aria-label="简历访问密码" placeholder="请输入访问密码" required autocomplete="off" autofocus>
+<small>简历在本机解密，密码不会上传。</small>
+<button type="submit">解锁</button><button type="button" id="cancelResume">返回</button></form>
+<div id="resumeView" hidden>
+<a target="_blank" rel="noopener noreferrer">打开 PDF ↗</a>
+<a download="个人简历.pdf">下载 PDF</a>
+<button id="lockResume">关闭并上锁</button>
+<div id="resumePages"></div>
+</div>
 </dialog>
+<style>
+#resumeGate:has(#resumeView:not([hidden])){width:min(860px,88vw);max-height:88dvh;padding:12px}
+#resumeGate:has(#resumeView:not([hidden]))>svg{display:none}
+#resumeView a{display:inline-block;padding:10px;color:#5a340f;font-weight:700}
+#resumeView button{padding:7px 10px}
+#resumePages{max-height:60dvh;overflow:auto;overscroll-behavior:contain;background:#d6ba8d;margin-top:12px}
+#resumePages img{display:block;width:100%;height:auto;margin-bottom:6px}
+@media(max-width:480px){#resumeView a,#resumeView button{font-size:14px;padding:8px 5px}}
+</style>
+<script src="resume.js"></script>
 <button id="back" hidden onclick="travel(false)">← 返回首页</button>
 <main id="room" hidden aria-label="我的像素小屋">
 <button id="me" aria-label="认识我"><span><b>认识我</b>来坐坐吧，聊聊我是一个怎样的人。</span></button>
@@ -72,16 +99,19 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!room.hidden)travel
 async function travel(inside){
  if(!veil.hidden)return
  veil.hidden=false
- const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:750
+ const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:330
+ if(inside)loadRoom()
  for(const direction of ['normal','reverse']){
  await Promise.all([...veil.children].map(el=>el.animate([{transform:'translateX(-105%)'},{transform:'translateX(0)'}],{duration,direction,easing:'ease-in-out'}).finished))
  if(direction==='normal'){
+ if(inside)await loadRoom()
  home.hidden=inside
  room.hidden=back.hidden=!inside
  ;(inside?back:document.querySelector('#enter')).focus({preventScroll:true})
  }
  }
  veil.hidden=true
+ if(inside)welcomeTour()
 }
 </script>
 <link rel="stylesheet" href="profile.css">
@@ -115,7 +145,7 @@ async function travel(inside){
     </div>
   </div>
   <div id="shelf" hidden>
-    <h1>项目任务簿</h1>
+    <h1>项目体验中心</h1>
     <nav aria-label="项目状态"></nav>
     <div id="entries"></div>
   </div>
@@ -147,6 +177,28 @@ async function travel(inside){
 <script src="motion.js"></script>
 <script src="growth.js"></script>
 <script src="travel.js"></script>
-<script src="earth.js"></script>
 <script src="atlas.js"></script>
-<script src="life.js"></script></html>
+<script src="life.js"></script>
+<link rel="stylesheet" href="guide.css">
+<dialog id="guide" aria-labelledby="guideTitle">
+ <header><strong id="guideTitle">和小智聊聊</strong><button type="button" aria-label="关闭对话">×</button></header>
+ <small>本地匹配公开资料 · 问题不上传，关闭即清空</small>
+ <div role="log" aria-label="对话记录" tabindex="0"></div>
+ <nav aria-label="推荐问题"></nav>
+ <form><input aria-label="向小智提问" placeholder="想了解什么？" maxlength="160" autocomplete="off" required><button>发送</button></form>
+</dialog>
+<script src="guide.js"></script>
+<link rel="stylesheet" href="secrets.css">
+<button id="badges" hidden aria-haspopup="dialog">★ 探索成就</button>
+<div id="notice" role="status"></div>
+<dialog id="secrets" aria-labelledby="secretTitle">
+ <header><strong id="secretTitle"></strong><button aria-label="关闭">×</button></header>
+ <div id="secretBody"></div>
+</dialog>
+<script src="secrets.js"></script>
+<link rel="stylesheet" href="welcome.css">
+<dialog id="welcome" aria-labelledby="welcomeTitle">
+ <div aria-live="polite"><strong id="welcomeTitle"></strong><p></p></div>
+ <footer><button id="skipTour">跳过引导</button><button id="nextTour" autofocus>开始探索</button></footer>
+</dialog>
+<script src="welcome.js"></script></html>

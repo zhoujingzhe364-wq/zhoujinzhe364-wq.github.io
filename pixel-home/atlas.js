@@ -16,7 +16,16 @@ const atlas=document.querySelector('#atlas')
   pixels=c.getImageData(0,0,buf.width,buf.height).data
   update()
  }
- texture.src=earthSource
+ const loader=new MutationObserver(()=>{
+  if(!atlas.open)return
+  loader.disconnect()
+  const script=document.createElement('script')
+  script.src='earth.js'
+  script.onload=()=>{texture.src=earthSource}
+  script.onerror=()=>{tip.textContent='地球加载失败，仍可浏览下方城市。';tip.hidden=false;loader.observe(atlas,{attributes:true,attributeFilter:['open']})}
+  document.head.append(script)
+ })
+ loader.observe(atlas,{attributes:true,attributeFilter:['open']})
  function update(){
   if(!queued){queued=true;requestAnimationFrame(draw)}
  }

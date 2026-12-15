@@ -86,7 +86,12 @@ function openLeisure(id){
    const set=essays.filter(e=>name==='全部'||e.topic===name)
    panel.replaceChildren()
    put(panel,'h2',name==='全部'?'随笔目录':name)
-   if(!set.length)put(panel,'p','这一页还没有公开的随笔。')
+   if(!set.length){
+    const blank=put(panel,'div',null,'blankPage')
+    put(blank,'strong','这一页，留给下次落笔。')
+    if(essays.length)control(blank,'翻看其他随笔 →',()=>filter('全部'))
+    else put(blank,'p','随笔还在整理中，先去书架看看我的收藏吧。')
+   }
    function read(i){
     start('思考随笔',contents)
     essayPage(body,set[i])
