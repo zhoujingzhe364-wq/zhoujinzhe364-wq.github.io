@@ -1,0 +1,135 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我的像素小屋</title>
+<style>
+body{margin:0;height:100dvh;background:#fff0be;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#492808;font:16px system-ui}
+main{position:relative;flex:none;width:min(100vw,177.68dvh);aspect-ratio:1672/941;background:url(home.png) center/cover}
+button{position:absolute;cursor:pointer;color:inherit;border:0;padding:0;background:transparent;font:inherit}
+#enter{left:31%;top:73.5%;width:38%;height:12.5%;background:url(home.png) 50% 84%/263.158% 800%;transition:.15s}
+#enter:hover{filter:brightness(1.1)}
+#enter:active{transform:translateY(4px)}
+#room{width:min(100vw,145dvh);aspect-ratio:3/2;background-image:url(room.png)}
+#back,span{background:#fff5ce;border:3px solid #603616;box-shadow:0 4px #ad692d;padding:8px 12px;border-radius:6px}
+#back{position:fixed;left:10px;top:10px;z-index:2}
+#room button{border-radius:40%}
+span{position:absolute;bottom:101%;left:50%;transform:translateX(-50%);width:min(220px,56vw);font-size:14px;line-height:1.6;pointer-events:none;visibility:hidden;z-index:1}
+b{display:block;font-size:18px}
+#me{left:12%;top:39%;width:23%;height:47%}
+#work{left:44%;top:23%;width:14%;height:18%}
+#life{left:75%;top:40%;width:14%;height:25%}
+#me span{left:0;transform:none}
+#life span{left:auto;right:0;transform:none}
+@media(hover:hover){button:hover span{visibility:visible}}
+button:focus-visible span,.active span{visibility:visible}
+#veil{position:fixed;inset:0;z-index:5;overflow:hidden}
+#veil svg{position:absolute;height:100%;width:66%;left:0}
+#veil svg+svg{left:auto;right:0;scale:-1 1}
+@media(max-aspect-ratio:1/1){#home{width:170vw}#work span{bottom:110%}}
+</style>
+<main id="home" aria-label="嘿！你发现我啦！一个有点好奇、有点想法、还在不断成长的人。"><button id="enter" aria-label="看看我是个怎样的人" onclick="travel(true)"></button></main>
+<button id="back" hidden onclick="travel(false)">← 返回首页</button>
+<main id="room" hidden aria-label="我的像素小屋">
+<button id="me" aria-label="认识我"><span><b>认识我</b>来坐坐吧，聊聊我是一个怎样的人。</span></button>
+<button id="work" aria-label="成长与创造"><span><b>成长与创造</b>这里藏着我的经历、作品和那些奇妙的想法。</span></button>
+<button id="life" aria-label="生活与思考 · 旅行足迹"><span><b>生活与思考</b>一起看看我走过的地方。</span></button>
+</main>
+<div id="veil" hidden aria-hidden="true"><svg viewBox="0 0 100 120" preserveAspectRatio="none" shape-rendering="crispEdges">
+<path fill="#fffcdf" stroke="#ffe3aa" stroke-width="2" d="M-3 -4H86V6H93V12H97V23H94V28H88V35H84V40H91V45H98V52H101V67H96V74H89V82H85V87H94V93H98V104H94V111H86V125H-3Z"/>
+<path fill="#ffedbd" d="M0 35H22V30H27V24H42V29H48V34H58V38H0ZM30 94H42V89H47V84H58V88H64V93H76V97H30Z"/>
+</svg></div>
+<script>
+const veil=document.querySelector('#veil'),room=document.querySelector('#room'),home=document.querySelector('#home'),back=document.querySelector('#back')
+veil.append(veil.firstElementChild.cloneNode(true))
+document.addEventListener('click',e=>{
+ for(const s of room.children)s.classList.toggle('active',matchMedia('(hover:none)').matches&&s===e.target&&!s.classList.contains('active'))
+})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!room.hidden)travel(false)})
+async function travel(inside){
+ if(!veil.hidden)return
+ veil.hidden=false
+ const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:750
+ for(const direction of ['normal','reverse']){
+ await Promise.all([...veil.children].map(el=>el.animate([{transform:'translateX(-105%)'},{transform:'translateX(0)'}],{duration,direction,easing:'ease-in-out'}).finished))
+ if(direction==='normal'){
+ home.hidden=inside
+ room.hidden=back.hidden=!inside
+ ;(inside?back:document.querySelector('#enter')).focus({preventScroll:true})
+ }
+ }
+ veil.hidden=true
+}
+</script>
+<link rel="stylesheet" href="profile.css">
+<dialog id="profile" aria-labelledby="heading">
+<header><strong id="heading">角色档案</strong><button id="closeCard" aria-label="返回小屋">×</button></header>
+<section id="bio">
+<div class="identity"><div class="portrait"></div><div>
+<h1>小飞 <small id="age">20 岁</small></h1>
+<div>河北省衡水市</div>
+<div>天津工业大学 · 本科</div>
+<div>网络空间安全</div>
+<strong>积极　热情　乐观</strong>
+</div></div>
+<h2>关于我</h2>
+<p>我是小飞，来自河北衡水。</p>
+<p>在天津工业大学学习网络空间安全，也在生活中学习如何成为更好的自己。</p>
+<p>保持热情，保持好奇，保持乐观。慢慢探索，慢慢成长。</p>
+<h2>最近动态</h2>
+<dl>
+<dt>正在学习</dt><dd>AI Agent、产品设计</dd>
+<dt>正在做的事</dt><dd>搭建自己的个人网站</dd>
+<dt>近期目标</dt><dd>找到一份心仪的实习</dd>
+<dt>最近的想法</dt><dd>让想法落地比想法本身更重要。</dd>
+</dl>
+<button id="talk">和我聊聊 →</button>
+</section>
+<section id="chat" hidden>
+<div class="speech"><div class="portrait"></div><p id="answer" aria-live="polite" aria-atomic="true"></p></div>
+<div id="questions"></div>
+<button id="leave">← 下次再聊</button>
+</section>
+</dialog>
+<link rel="stylesheet" href="projects.css">
+<link rel="stylesheet" href="growth.css">
+<dialog id="journal" aria-label="成长与创造">
+  <header>
+    <button id="up">← 返回小屋</button>
+    <strong>成长与创造</strong>
+    <button id="exitJournal" aria-label="关闭并返回小屋">×</button>
+  </header>
+  <div id="desktop">
+    <h1>小飞的电脑</h1>
+    <div class="shortcuts">
+      <button id="portfolio"><svg viewBox="0 0 32 28" aria-hidden="true"><path fill="#ec913c" d="M2 24V4H13V7H29V24Z"/><path fill="#fffad8" d="M6 17V9H25V17Z"/><path fill="#ffd55e" d="M2 25V12H30V25Z"/><path stroke="#fff4ad" d="M5 15H27"/></svg>我的项目</button>
+      <button id="jobs"><svg viewBox="0 0 32 28" aria-hidden="true"><path fill="none" d="M11 8V3H21V8"/><path fill="#c57148" d="M2 25V8H30V25Z"/><path fill="#eeac63" d="M2 8H30V16H2Z"/><path fill="#ffda64" d="M13 14H19V19H13Z"/></svg>工作经历</button>
+      <button id="abilities"><svg viewBox="0 0 32 28" aria-hidden="true"><path fill="#ba7443" d="M13 26V14H19V26Z"/><path fill="#80b761" d="M4 19V11H8V6H12V2H20V6H24V11H28V19H20V17H12V19Z"/><path stroke="#e1ee8e" d="M11 12V9H15"/></svg>个人技能树</button>
+    </div>
+  </div>
+  <div id="shelf" hidden>
+    <h1>项目任务簿</h1>
+    <nav aria-label="项目状态"></nav>
+    <div id="entries"></div>
+  </div>
+  <div id="project" hidden></div>
+</dialog>
+<link rel="stylesheet" href="travel.css">
+<dialog id="atlas" aria-label="旅行足迹">
+ <header><button id="atlasBack">← 返回小屋</button><strong>小飞的旅行足迹</strong><button id="atlasExit" aria-label="关闭旅行足迹">×</button></header>
+ <div id="travelHome">
+  <div id="sky">
+   <canvas id="earth" tabindex="0" aria-label="拖动旋转地球，滚轮缩放，方向键旋转"></canvas>
+   <div class="viewModes"><button id="china">中国</button><button id="world">世界</button></div>
+   <div class="magnify"><button aria-label="放大">＋</button><button aria-label="缩小">−</button></div>
+   <div id="mapTip"></div>
+  </div>
+  <div id="collection"><h2>城市收藏册</h2><nav aria-label="记录年份"></nav></div>
+  <div id="postcards"></div>
+ </div>
+ <div id="cityPage" hidden></div>
+</dialog>
+<dialog id="viewer"><button aria-label="关闭大图">×</button><img alt="旅行照片"></dialog>
+<script src="motion.js"></script>
+<script src="projects.js"></script>
+<script src="journal.js"></script>
+<script src="growth.js"></script>
+<script src="travel.js"></script>
+<script src="earth.js"></script>
+<script src="atlas.js"></script></html>

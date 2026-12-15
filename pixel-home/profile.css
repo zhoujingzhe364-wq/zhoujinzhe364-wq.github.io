@@ -1,0 +1,33 @@
+#profile{width:min(540px,90vw);box-sizing:border-box;max-height:92dvh;padding:0;background:#fff6d8;color:#482709;border:4px solid #542c14;box-shadow:0 5px #ad6323,0 9px #542c14,inset 0 0 0 4px #ffda80;font:15px/1.65 system-ui;overscroll-behavior:contain}
+#profile::backdrop{background:#421f0959;backdrop-filter:blur(6px)}
+#profile header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:#ffcc56;padding:3px 10px 3px 22px;border-bottom:3px solid #653310;font-size:19px;letter-spacing:2px}
+#profile button{position:static;min-height:40px;color:inherit;font:inherit;font-weight:700}
+#profile button:hover,#profile button:focus-visible{background:#ffdd80}
+#profile #closeCard{width:40px;font-size:25px}
+#profile section{padding:18px 24px 22px}
+.identity,.speech{display:flex;align-items:center;gap:18px}
+.portrait{width:116px;aspect-ratio:1;flex:none;background:#ffefb9 url(home.png) 50% 1%/565% auto;border:3px solid #693a19;box-shadow:0 3px #dda24c}
+#profile h1{font-size:25px;margin:0}
+#age{font-size:15px}
+.identity strong,dt{color:#93410d;font-weight:700}
+#profile h2{font-size:17px;margin:14px 0 8px;border-bottom:2px dashed #e2ae5f;padding-bottom:4px}
+#profile h2:before{content:"";display:inline-block;width:9px;height:9px;background:#e88a1c;margin-right:9px;transform:rotate(45deg)}
+#profile p{margin:4px 0}
+#profile dl{display:grid;grid-template-columns:6em 1fr;gap:5px;margin:0 0 16px}
+#profile dd{margin:0}
+#profile #talk,#profile #leave{display:block;margin:12px auto 0;background:#ffc548;border:2px solid #693815;box-shadow:0 3px #804418;padding:6px 24px}
+#profile button:active{translate:0 2px}
+.speech{align-items:start;gap:10px;margin-bottom:14px}
+.speech .portrait{width:72px}
+#profile #answer{white-space:pre-line;flex:1;margin:0;background:#fffdf0;border:2px solid #955420;padding:10px 12px;min-height:56px}
+#questions{display:grid;gap:6px}
+#questions button{text-align:left;padding:6px 10px;border:2px solid #d19342;background:#fffaf0}
+#questions button:before{content:"▸ ";color:#ab5108}
+#questions button[aria-pressed=true]{background:#ffe2a1;border-color:#763f0f}
+@media(max-width:540px){
+ #profile{font-size:14px;width:94vw}
+ #profile section{padding:14px}
+ .identity{gap:12px}
+ .portrait{width:22vw}
+ .speech .portrait{width:48px}
+}
